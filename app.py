@@ -8,7 +8,7 @@ from transformers import pipeline
 # ------------------ Page Setup ------------------ #
 st.set_page_config(page_title="CipherMind Ultimate Summarizer", layout="wide")
 st.image("https://via.placeholder.com/150x150.png?text=CipherMind", width=150)
-st.title("CipherMind Ultimate Multi-Doc AI Summarizer")
+st.title("CipherMind")
 st.caption("Upload your documents, emails, and spreadsheets. AI generates summaries and actionable tasks.")
 
 # ------------------ Initialize AI Summarizer ------------------ #
