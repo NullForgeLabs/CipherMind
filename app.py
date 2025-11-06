@@ -1,69 +1,116 @@
 import streamlit as st
+import pdfplumber
+import docx
+import pandas as pd
+import email
+from transformers import pipeline
 
-# Page setup
-st.set_page_config(page_title="NullForge Ultimate Summarizer", layout="wide")
-
-# Logo & Title
-st.image("https://via.placeholder.com/150x150.png?text=NullForge", width=150)
-st.title("NullForge Ultimate Multi-Doc AI Summarizer")
+# ------------------ Page Setup ------------------ #
+st.set_page_config(page_title="CipherMind Ultimate Summarizer", layout="wide")
+st.image("https://via.placeholder.com/150x150.png?text=CipherMind", width=150)
+st.title("CipherMind Ultimate Multi-Doc AI Summarizer")
 st.caption("Upload your documents, emails, and spreadsheets. AI generates summaries and actionable tasks.")
 
-# Mock file uploader (for demonstration)
+# ------------------ Initialize AI Summarizer ------------------ #
+@st.cache_resource
+def get_summarizer():
+    return pipeline("summarization", model="facebook/bart-large-cnn")  # Free local model
+
+summarizer = get_summarizer()
+
+# ------------------ File Parsing Functions ------------------ #
+def parse_pdf(file):
+    text = ""
+    with pdfplumber.open(file) as pdf:
+        for page in pdf.pages:
+            text += page.extract_text() + "\n"
+    return text
+
+def parse_docx(file):
+    doc = docx.Document(file)
+    return "\n".join([p.text for p in doc.paragraphs])
+
+def parse_csv(file):
+    df = pd.read_csv(file)
+    return df.to_string()
+
+def parse_email(file):
+    msg = email.message_from_bytes(file.read())
+    content = ""
+    if msg.is_multipart():
+        for part in msg.walk():
+            if part.get_content_type() == "text/plain":
+                content += part.get_payload(decode=True).decode(errors="ignore")
+    else:
+        content = msg.get_payload(decode=True).decode(errors="ignore")
+    return content
+
+# ------------------ AI Functions ------------------ #
+def generate_summary(text):
+    summary = summarizer(text, max_length=200, min_length=50, do_sample=False)
+    return summary[0]['summary_text']
+
+def generate_action_items(text):
+    prompt = f"Read the following content and generate a list of actionable next steps:\n{text}"
+    actions = summarizer(prompt, max_length=150, min_length=50, do_sample=False)
+    return actions[0]['summary_text'].split('\n')
+
+# ------------------ File Uploader ------------------ #
 uploaded_files = st.file_uploader(
     "Drag & drop PDFs, Word docs, CSVs, or Emails here",
     accept_multiple_files=True, type=['pdf','docx','csv','txt','eml']
 )
 
-# Simulate some mock documents if none uploaded
-if not uploaded_files:
-    uploaded_files = [
-        "ProjectPlan.pdf",
-        "MeetingNotes.docx",
-        "ClientEmails.eml"
-    ]
-
-# Mock parsed content
-mock_contents = {
-    "ProjectPlan.pdf": "This project involves developing a next-gen AI tool with zero investment...",
-    "MeetingNotes.docx": "Discussed timelines, responsibilities, and potential risks...",
-    "ClientEmails.eml": "Client requested faster delivery, include AI automation..."
-}
-
-# Tabs
-tab1, tab2, tab3 = st.tabs(["Original Docs", "AI Summary", "Action Plan"])
-
-with tab1:
-    st.subheader("Uploaded Documents")
+if uploaded_files:
+    doc_texts = {}
     for f in uploaded_files:
-        doc_name = f.name if hasattr(f, "name") else f
-        content = mock_contents.get(doc_name, "Sample content preview...")
-        with st.expander(doc_name):
-            st.text_area(f"Content of {doc_name}", content, height=150)
+        name = f.name
+        if name.endswith(".pdf"):
+            doc_texts[name] = parse_pdf(f)
+        elif name.endswith(".docx"):
+            doc_texts[name] = parse_docx(f)
+        elif name.endswith(".csv"):
+            doc_texts[name] = parse_csv(f)
+        elif name.endswith(".txt"):
+            doc_texts[name] = f.read().decode(errors="ignore")
+        elif name.endswith(".eml"):
+            doc_texts[name] = parse_email(f)
+    
+    combined_text = "\n".join(doc_texts.values())
 
-with tab2:
-    st.subheader("AI Summary")
-    mock_summary = (
-        "This multi-document project aims to build a zero-investment AI summarizer tool. "
-        "Key focus: multi-doc support, actionable insights, and local-first deployment."
-    )
-    st.text_area("Summary", mock_summary, height=300)
+    with st.spinner("Generating AI summary and action items..."):
+        summary = generate_summary(combined_text)
+        actions = generate_action_items(combined_text)
 
-with tab3:
-    st.subheader("Action Items")
-    mock_actions = [
-        "Define core AI summarization functions",
-        "Implement multi-file parsing for PDFs, DOCX, CSV, Emails",
-        "Design interactive UI with tabs and checkboxes",
-        "Prepare local export functionality",
-        "Deploy free demo on Streamlit or HuggingFace"
-    ]
-    for idx, action in enumerate(mock_actions):
-        st.checkbox(action, key=f"action_{idx}")
+    # ------------------ Tabs for Interactive UI ------------------ #
+    tab1, tab2, tab3 = st.tabs(["Original Docs", "AI Summary", "Action Plan"])
 
-# Export button (mock)
-if st.button("Export Summary + Actions"):
-    st.success("Summary + Action Items would be exported as a TXT or PDF file.")
+    with tab1:
+        st.subheader("Uploaded Documents")
+        for doc_name, content in doc_texts.items():
+            with st.expander(doc_name):
+                st.text_area(f"Content of {doc_name}", content, height=150)
 
-# Footer
+    with tab2:
+        st.subheader("AI Summary")
+        st.text_area("Summary", summary, height=300)
+
+    with tab3:
+        st.subheader("Action Items")
+        for idx, item in enumerate(actions):
+            st.checkbox(item, key=f"action_{idx}")
+
+    # ------------------ Export Button ------------------ #
+    if st.button("Export Summary + Actions"):
+        export_text = f"Summary:\n{summary}\n\nAction Items:\n" + "\n".join(actions)
+        with open("CipherMind_Summary.txt", "w", encoding="utf-8") as f:
+            f.write(export_text)
+        st.success("Exported as CipherMind_Summary.txt")
+
+else:
+    st.info("Upload documents to start generating summaries and action items.")
+
+# ------------------ Footer ------------------ #
 st.markdown("---")
-st.markdown("NullForge - Prototype Mockup | 100% zero-investment concept")
+st.markdown("CipherMind - Zero-Investment Prototype | Fully Anonymous AI Productivity Tool")
+
