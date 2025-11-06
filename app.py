@@ -1,5 +1,6 @@
 import streamlit as st
 import pdfplumber
+import io
 import docx
 import pandas as pd
 import email
@@ -21,15 +22,29 @@ summarizer = get_summarizer()
 
 # ------------------ File Parsing Functions ------------------ #
 def parse_pdf(file):
-    text = ""
-    with pdfplumber.open(file) as pdf:
-        for page in pdf.pages:
-            text += page.extract_text() + "\n"
-    return text
+    try:
+        # Use BytesIO to ensure pdfplumber reads uploaded bytes correctly
+        raw = file.read()
+        if not raw:
+            return ""
+        with pdfplumber.open(io.BytesIO(raw)) as pdf:
+            text = ""
+            for page in pdf.pages:
+                page_text = page.extract_text() or ""
+                text += page_text + "\n"
+        return text
+    except Exception as e:
+        return f""  # Let caller handle empty/errored content
 
 def parse_docx(file):
-    doc = docx.Document(file)
-    return "\n".join([p.text for p in doc.paragraphs])
+    try:
+        raw = file.read()
+        if not raw:
+            return ""
+        doc = docx.Document(io.BytesIO(raw))
+        return "\n".join([p.text for p in doc.paragraphs])
+    except Exception:
+        return ""
 
 def parse_csv(file):
     df = pd.read_csv(file)
@@ -56,7 +71,11 @@ def chunk_text(text, max_words=500):
 
 # ------------------ AI Functions with Safe Chunking ------------------ #
 def generate_summary_safe(text):
+    if not text or not text.strip():
+        return "No text provided to summarize."
     chunks = chunk_text(text)
+    if not chunks:
+        return "No text provided to summarize."
     summaries = []
     for chunk in chunks:
         s = summarizer(chunk, max_length=150, min_length=50, do_sample=False)
@@ -64,7 +83,11 @@ def generate_summary_safe(text):
     return " ".join(summaries)
 
 def generate_action_items_safe(text):
+    if not text or not text.strip():
+        return ["No text provided to generate action items."]
     chunks = chunk_text(text)
+    if not chunks:
+        return ["No text provided to generate action items."]
     all_actions = []
     for chunk in chunks:
         prompt = f"Read the following content and generate a list of actionable next steps:\n{chunk}"
@@ -128,14 +151,13 @@ if uploaded_files:
         for idx, item in enumerate(actions):
             st.checkbox(item, key=f"action_{idx}")
 
-    # ------------------ Export Button ------------------ #
+    # ------------------ Export / Download ------------------ #
     if st.button("Export Summary + Actions"):
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        export_file = f"CipherMind_Summary_{timestamp}.txt"
+        filename = f"CipherMind_Summary_{timestamp}.txt"
         export_text = f"Summary:\n{summary}\n\nAction Items:\n" + "\n".join(actions)
-        with open(export_file, "w", encoding="utf-8") as f:
-            f.write(export_text)
-        st.success(f"Exported as {export_file}")
+        # Provide a download button so the user can download the summary without server-side file writes
+        st.download_button("Download Summary + Actions", data=export_text, file_name=filename, mime='text/plain')
 
 else:
     st.info("Upload documents to start generating summaries and action items.")
