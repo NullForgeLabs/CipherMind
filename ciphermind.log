@@ -1,0 +1,49 @@
+2025-11-06 21:08:20,243 - INFO - Total text length: 3981 characters
+2025-11-06 21:08:20,260 - INFO - Created 2 chunks. Avg size: 1980.0 chars
+2025-11-06 21:09:18,998 - INFO - Created 2 chunks. Avg size: 1980.0 chars
+2025-11-06 21:11:26,099 - INFO - Total text length: 0 characters
+2025-11-06 21:13:46,141 - INFO - Total text length: 3981 characters
+2025-11-06 21:13:46,150 - INFO - Created 2 chunks. Avg size: 1980.0 chars
+2025-11-06 21:14:39,299 - INFO - Created 2 chunks. Avg size: 1980.0 chars
+2025-11-06 21:15:41,950 - INFO - Total text length: 0 characters
+2025-11-06 21:15:41,985 - INFO - Export prepared: CipherMind_Summary_20251106_211541.txt
+2025-11-06 21:15:46,796 - INFO - Total text length: 0 characters
+2025-11-06 21:16:01,755 - INFO - Total text length: 0 characters
+2025-11-06 21:16:01,787 - INFO - Export prepared: CipherMind_Summary_20251106_211601.txt
+2025-11-06 21:16:02,979 - INFO - Total text length: 0 characters
+2025-11-06 21:19:26,195 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-06 21:28:27,114 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-06 21:28:30,528 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-06 21:28:30,597 - INFO - Total text length: 3981 characters
+2025-11-06 21:28:30,605 - INFO - Created 2 chunks. Avg size: 1980.0 chars
+2025-11-06 21:29:22,798 - INFO - Created 2 chunks. Avg size: 1980.0 chars
+2025-11-06 21:30:25,502 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-06 21:30:29,950 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-06 21:30:32,168 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-06 21:30:33,167 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-06 21:30:44,155 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-06 21:30:45,577 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-06 21:30:47,194 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-06 21:30:47,433 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-06 21:30:47,671 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:29:59,218 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:30:01,708 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:30:01,729 - WARNING - High memory usage: 1920.6MB
+2025-11-07 08:30:01,855 - INFO - Memory usage after processing Study_Flow.docx: 1920.6MB
+2025-11-07 08:30:01,962 - INFO - Total text length: 3981 characters
+2025-11-07 08:30:01,965 - INFO - Created 2 chunks. Avg size: 1980.0 chars
+2025-11-07 08:30:34,209 - INFO - Created 2 chunks. Avg size: 1980.0 chars
+2025-11-07 08:31:05,538 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:36:43,833 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:36:44,921 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:36:44,941 - INFO - Total text length: 3981 characters
+2025-11-07 08:36:44,947 - INFO - Created 2 chunks. Avg size: 1980.0 chars
+2025-11-07 08:37:15,527 - INFO - Created 2 chunks. Avg size: 1980.0 chars
+2025-11-07 08:39:33,633 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:39:35,082 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:39:35,288 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:39:44,790 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:39:45,749 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:39:46,575 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:39:46,776 - INFO - Validated 1 files, total size: 19.1 KB
+2025-11-07 08:39:47,001 - INFO - Validated 1 files, total size: 19.1 KB
